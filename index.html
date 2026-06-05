@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Météo</title>
+<style>
+  body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); height: 100vh; display: flex; align-items: center; justify-content: center; }
+ .box { background: white; padding: 40px; border-radius: 20px; text-align: center; width: 300px; }
+  input { width: 100%; padding: 10px; margin: 10px 0; border: 2px solid #e5e7eb; border-radius: 5px; }
+  button { width: 100%; padding: 12px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+  #result { margin-top: 20px; font-size: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>🌤️ Météo</h2>
+  <input type="text" id="city" placeholder="Douala, Paris...">
+  <button onclick="getWeather()">Chercher</button>
+  <div id="result"></div>
+</div>
+
+<script>
+async function getWeather() {
+  let city = document.getElementById('city').value;
+  if(!city) return;
+
+  // API gratuite Open-Meteo - pas besoin de clé
+  let url = `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`;
+  let geo = await fetch(url).then(r => r.json());
+
+  if(!geo.results) {
+    document.getElementById('result').innerHTML = "Ville introuvable";
+    return;
+  }
+
+  let lat = geo.results[0].latitude;
+  let lon = geo.results[0].longitude;
+
+  let weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`;
+  let data = await fetch(weatherUrl).then(r => r.json());
+
+  document.getElementById('result').innerHTML =
+    `${geo.results[0].name}<br>${data.current.temperature_2m}°C`;
+}
+</script>
+</body>
+</html
